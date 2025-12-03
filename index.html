@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Minimal E-Commerce Tester</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        section { margin-bottom: 20px; }
+        input { margin: 2px; }
+        pre { background: #f0f0f0; padding: 10px; }
+    </style>
+</head>
+<body>
+
+<h1>E-Commerce API Tester</h1>
+
+<section>
+    <h2>Customers</h2>
+    Name: <input id="custName">
+    <input id="custPhone" placeholder="phone">
+    <button id="addCustBtn">Add</button>
+    <button id="listCustBtn">List</button>
+    <ul id="custList"></ul>
+</section>
+
+<section>
+    <h2>Products</h2>
+    Name: <input id="prodName">Price: <input id="prodPrice" type="number">
+    <button id="addProdBtn">Add</button>
+    <button id="listProdBtn">List</button>
+    <ul id="prodList"></ul>
+</section>
+
+<section>
+    <h2>Employees</h2>
+    Name: <input id="emplName"> Status: <input id="emplStatus">
+    <button id="addEmplBtn">Add</button>
+    <button id="listEmplBtn">List</button>
+    <ul id="emplList"></ul>
+</section>
+
+<section>
+    <h2>Orders</h2>
+    Customer ID: <input id="orderCust"> Product ID: <input id="orderProd">
+    <button id="placeOrderBtn">Place Order</button>
+    <button id="listOrderBtn">List Orders</button>
+    <ul id="orderList"></ul>
+</section>
+
+<pre id="out"></pre>
+
+<script>
+    const root = 'http://localhost:3000/api';
+
+
+    $('#addCustBtn').click(() => {
+        $.ajax({
+            url: root + '/customers',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ name: $('#custName').val(), number: $('#custPhone').val() }),
+            success: res => $('#out').text('Customer added: ' + JSON.stringify(res)),
+            error: xhr => $('#out').text(xhr.responseText)
+        });
+    });
+
+    $('#listCustBtn').click(() => {
+        $.get(root + '/customers', data => {
+            $('#custList').empty();
+            data.forEach(c => {
+                $('#custList').append(`
+            <li>
+              ID: ${c.id}, Name: ${c.name}, Phone: ${c.number}
+              <button class="updCust" data-id="${c.id}">Update</button>
+              <button class="delCust" data-id="${c.id}">Delete</button>
+            </li>
+          `);
+            });
+        });
+    });
+
+    $(document).on('click', '.delCust', function () {
+        const id = $(this).data('id');
+        $.ajax({
+            url: root + '/customers/' + id,
+            method: 'DELETE',
+            success: () => {
+                $('#out').text('Customer deleted');
+                $('#listCustBtn').click(); // refresh list
+            }
+        });
+    });
+
+
+    $(document).on('click', '.updCust', function () {
+        const id = $(this).data('id');
+        const name = prompt('New name:');
+        const email = prompt('New number:');
+
+        $.ajax({
+            url: root + '/customers/' + id,
+            method: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify({ name, number }),
+            success: res => {
+                $('#out').text('Updated: ' + JSON.stringify(res));
+                $('#listCustBtn').click(); // refresh list
+            }
+        });
+    });
+
+    $('#addEmplBtn').click(() => {
+        $.ajax({
+            url: root + '/employees',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ name: $('#emplName').val(), status: $('#emplStatus').val() }),
+            success: res => $('#out').text('Employee added: ' + JSON.stringify(res)),
+            error: xhr => $('#out').text(xhr.responseText)
+        });
+    });
+
+    $('#listEmplBtn').click(() => {
+        $.get(root + '/employees', data => {
+            $('#emplList').empty();
+            data.forEach(c => {
+                $('#emplList').append(`
+            <li>
+              ID: ${c.id}, Name: ${c.name}, Status: ${c.status}
+              <button class="updEmpl" data-id="${c.id}">Update</button>
+              <button class="delEmpl" data-id="${c.id}">Delete</button>
+            </li>
+          `);
+            });
+        });
+    });
+
+    $(document).on('click', '.delEmpl', function () {
+        const id = $(this).data('id');
+        $.ajax({
+            url: root + '/employees/' + id,
+            method: 'DELETE',
+            success: () => {
+                $('#out').text('Employee deleted');
+                $('#listEmplBtn').click(); // refresh list
+            }
+        });
+    });
+
+
+    $(document).on('click', '.updEmpl', function () {
+        const id = $(this).data('id');
+        const name = prompt('New name:');
+        const email = prompt('New status:');
+
+        $.ajax({
+            url: root + '/employees/' + id,
+            method: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify({ name, status }),
+            success: res => {
+                $('#out').text('Updated: ' + JSON.stringify(res));
+                $('#listEmplBtn').click(); // refresh list
+            }
+        });
+    });
+
+
+
+    $('#addProdBtn').click(() => {
+        $.ajax({
+            url: root + '/products',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ name: $('#prodName').val(), price: Number($('#prodPrice').val()) }),
+            success: res => $('#out').text('Product added: ' + JSON.stringify(res)),
+            error: xhr => $('#out').text(xhr.responseText)
+        });
+    });
+
+    $('#listProdBtn').click(() => {
+        $.get(root + '/products', data => {
+            $('#prodList').empty();
+            data.forEach(p => {
+                $('#prodList').append(`
+            <li>
+              ID: ${p.id}, ${p.name}, Price: ${p.price}
+              <button class="updProd" data-id="${p.id}">Update</button>
+              <button class="delProd" data-id="${p.id}">Delete</button>
+            </li>
+          `);
+            });
+        });
+    });
+    $(document).on('click', '.delProd', function () {
+        const id = $(this).data('id');
+        $.ajax({
+            url: root + '/products/' + id,
+            method: 'DELETE',
+            success: () => $('#listProdBtn').click()
+        });
+    });
+
+    $(document).on('click', '.updProd', function () {
+        const id = $(this).data('id');
+        const name = prompt('New name:');
+        const price = prompt('New price:');
+
+
+        $.ajax({
+            url: root + '/products/' + id,
+            method: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify({ name, price}),
+            success: () => $('#listProdBtn').click()
+        });
+    });
+
+
+
+    $('#placeOrderBtn').click(() => {
+        const body = {
+            customerid: Number($('#orderCust').val()),
+            productid: Number($('#orderProd').val()),
+        };
+        $.ajax({
+            url: root + '/orders',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(body),
+            success: res => $('#out').text('Order placed: ' + JSON.stringify(res)),
+            error: xhr => $('#out').text(xhr.responseText)
+        });
+    });
+
+
+    $('#listOrderBtn').click(async () => {
+        $('#orderList').empty();
+        const orders = await $.get(root + '/orders'); // returns all orders
+
+        for (const o of orders) {
+            const details = await $.get(`${root}/orders/${o.id}`);
+            // details = { order: {...}, items: [...], total: ... }
+            $('#orderList').append(`<li>OrderID:${o.id} CustomerID:${o.customer_id} Total: ${o.total}</li>`);
+        }
+    });
+
+</script>
+
+</body>
+</html>
